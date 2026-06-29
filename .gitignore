@@ -1,0 +1,17 @@
+# Route Resilience — Data & Build artifacts
+data/
+*.pth
+*.pt
+*.pkl
+*.gpickle
+*.graphml
+__pycache__/
+*.pyc
+.env
+*.tif
+*.tiff
+*.zip
+*.tar.gz
+wandb/
+mlruns/
+.ipynb_checkpoints/
