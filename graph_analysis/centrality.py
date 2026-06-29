@@ -1,5 +1,5 @@
 """
-graph_analysis/centrality.py — Network Centrality Analysis
+graph_analysis/centrality.py - Network Centrality Analysis
 
 Computes multiple centrality metrics on the road graph:
   • Betweenness centrality  (primary)
@@ -33,13 +33,13 @@ def compute_all_centralities(graph: nx.Graph) -> nx.Graph:
 
     The following node attributes are added:
 
-    * ``betweenness``  — betweenness centrality (weighted)
-    * ``degree_cent``  — degree centrality
-    * ``closeness``    — closeness centrality (weighted)
+    * ``betweenness``  - betweenness centrality (weighted)
+    * ``degree_cent``  - degree centrality
+    * ``closeness``    - closeness centrality (weighted)
 
     The following edge attribute is added:
 
-    * ``edge_betweenness`` — edge betweenness centrality (weighted)
+    * ``edge_betweenness`` - edge betweenness centrality (weighted)
 
     Parameters
     ----------
@@ -55,7 +55,7 @@ def compute_all_centralities(graph: nx.Graph) -> nx.Graph:
     if not nx.is_connected(graph):
         largest_cc = max(nx.connected_components(graph), key=len)
         sub = graph.subgraph(largest_cc).copy()
-        print(f"[centrality] Graph not connected — using largest component "
+        print(f"[centrality] Graph not connected - using largest component "
               f"({sub.number_of_nodes()} / {graph.number_of_nodes()} nodes)")
     else:
         sub = graph
@@ -150,7 +150,7 @@ def save_centrality_csv(df: pd.DataFrame, output_path: str | Path) -> Path:
     output_path = Path(output_path)
     output_path.parent.mkdir(parents=True, exist_ok=True)
     df.to_csv(output_path, index=False)
-    print(f"[centrality] Saved centrality table → {output_path}")
+    print(f"[centrality] Saved centrality table -> {output_path}")
     return output_path
 
 

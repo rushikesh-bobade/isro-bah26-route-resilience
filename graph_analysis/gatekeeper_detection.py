@@ -1,7 +1,7 @@
 """
-graph_analysis/gatekeeper_detection.py — Gatekeeper Node Detection
+graph_analysis/gatekeeper_detection.py - Gatekeeper Node Detection
 
-Identifies **gatekeeper** nodes — intersections whose removal would
+Identifies **gatekeeper** nodes - intersections whose removal would
 disproportionately fragment or slow the road network.  Detection is
 based on betweenness centrality: nodes in the top ``GATEKEEPER_PERCENTILE``
 are flagged.
@@ -57,7 +57,7 @@ def detect_gatekeepers(
     values = list(bc_scores.values())
 
     if not values or max(values) == 0:
-        print("[gatekeeper] No betweenness scores found — run compute_all_centralities first.")
+        print("[gatekeeper] No betweenness scores found - run compute_all_centralities first.")
         return [], []
 
     threshold_node = float(np.percentile(values, percentile))
@@ -205,7 +205,7 @@ def save_gatekeeper_report(
 
     lines.append("")
     output_path.write_text("\n".join(lines), encoding="utf-8")
-    print(f"[gatekeeper] Saved report → {output_path}")
+    print(f"[gatekeeper] Saved report -> {output_path}")
     return output_path
 
 

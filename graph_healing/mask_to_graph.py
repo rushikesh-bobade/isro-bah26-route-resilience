@@ -1,5 +1,5 @@
 """
-graph_healing/mask_to_graph.py — Skeleton → NetworkX Graph Conversion
+graph_healing/mask_to_graph.py - Skeleton -> NetworkX Graph Conversion
 
 Converts a 1-pixel-wide skeleton image into a NetworkX graph where:
   • Nodes carry ``pos`` = (y, x) pixel coordinates.
@@ -24,7 +24,7 @@ import config  # noqa: E402
 
 
 # ================================================================
-# Skeleton → Graph
+# Skeleton -> Graph
 # ================================================================
 
 def skeleton_to_graph(skeleton: np.ndarray) -> nx.Graph:
@@ -70,11 +70,11 @@ def skeleton_to_graph(skeleton: np.ndarray) -> nx.Graph:
                 pv = np.array(graph.nodes[v]["pos"])
                 d["pts"] = np.array([pu, pv])
                 d["weight"] = float(np.linalg.norm(pv - pu))
-        print(f"[mask_to_graph] Built graph via sknw — "
+        print(f"[mask_to_graph] Built graph via sknw - "
               f"{graph.number_of_nodes()} nodes, {graph.number_of_edges()} edges")
         return graph
     except ImportError:
-        print("[mask_to_graph] sknw not available — using manual extraction")
+        print("[mask_to_graph] sknw not available - using manual extraction")
         return _manual_skeleton_to_graph(skeleton)
 
 
@@ -117,7 +117,7 @@ def _manual_skeleton_to_graph(skeleton: np.ndarray) -> nx.Graph:
         # Degenerate: treat every skeleton pixel as a node
         key_points = skel_pixels.copy()
 
-    # Map key-point coords → node IDs
+    # Map key-point coords -> node IDs
     kp_list = sorted(key_points)
     coord_to_id = {pt: idx for idx, pt in enumerate(kp_list)}
 
@@ -184,7 +184,7 @@ def _manual_skeleton_to_graph(skeleton: np.ndarray) -> nx.Graph:
                         weight=float(_path_length(pts)),
                     )
 
-    print(f"[mask_to_graph] Built graph (manual) — "
+    print(f"[mask_to_graph] Built graph (manual) - "
           f"{G.number_of_nodes()} nodes, {G.number_of_edges()} edges")
     return G
 
@@ -215,7 +215,7 @@ def _path_length(pts: np.ndarray) -> float:
 def find_dangling_endpoints(graph: nx.Graph) -> list:
     """Return node IDs of degree-1 ("dangling") nodes.
 
-    These represent road segments that end abruptly — prime candidates
+    These represent road segments that end abruptly - prime candidates
     for gap healing.
 
     Parameters
@@ -287,7 +287,7 @@ def save_graph(graph: nx.Graph, output_path: str | Path) -> Path:
     output_path = Path(output_path)
     output_path.parent.mkdir(parents=True, exist_ok=True)
 
-    # GraphML cannot store numpy arrays — convert edge 'pts' to string
+    # GraphML cannot store numpy arrays - convert edge 'pts' to string
     G_export = graph.copy()
     for u, v, d in G_export.edges(data=True):
         if "pts" in d:
@@ -307,7 +307,7 @@ def save_graph(graph: nx.Graph, output_path: str | Path) -> Path:
             G_export.nodes[n].pop(key, None)
 
     nx.write_graphml(G_export, str(output_path))
-    print(f"[mask_to_graph] Saved graph → {output_path}")
+    print(f"[mask_to_graph] Saved graph -> {output_path}")
     return output_path
 
 
@@ -376,7 +376,7 @@ def generate_demo_graph(n_nodes: int = 30, rng_seed: int = 42) -> nx.Graph:
                    weight=float(np.linalg.norm(pv - pu)))
         nid += 1
 
-    print(f"[mask_to_graph] Generated demo graph — "
+    print(f"[mask_to_graph] Generated demo graph - "
           f"{G.number_of_nodes()} nodes, {G.number_of_edges()} edges")
     return G
 

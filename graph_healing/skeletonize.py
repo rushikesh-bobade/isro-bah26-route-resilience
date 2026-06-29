@@ -1,5 +1,5 @@
 """
-graph_healing/skeletonize.py — Morphological Skeletonization of Road Masks
+graph_healing/skeletonize.py - Morphological Skeletonization of Road Masks
 
 Cleans a binary road-prediction mask (removes noise, fills holes) and
 produces a 1-pixel-wide skeleton suitable for graph extraction.
@@ -50,13 +50,13 @@ def skeletonize_mask(binary_mask: np.ndarray) -> np.ndarray:
     # Ensure boolean dtype
     mask = binary_mask.astype(bool)
 
-    # Step 1 — remove small objects (noise)
+    # Step 1 - remove small objects (noise)
     mask = remove_small_objects(mask, min_size=config.MIN_OBJECT_SIZE)
 
-    # Step 2 — fill small holes (gaps inside roads)
+    # Step 2 - fill small holes (gaps inside roads)
     mask = remove_small_holes(mask, area_threshold=config.HOLE_AREA_THRESHOLD)
 
-    # Step 3 — skeletonize to 1-pixel centerlines
+    # Step 3 - skeletonize to 1-pixel centerlines
     skeleton = skeletonize(mask)
 
     return skeleton
@@ -124,7 +124,7 @@ def save_skeleton(skeleton: np.ndarray, output_path: str | Path) -> Path:
     output_path.parent.mkdir(parents=True, exist_ok=True)
     img = (skeleton.astype(np.uint8)) * 255
     skio.imsave(str(output_path), img, check_contrast=False)
-    print(f"[skeletonize] Saved skeleton → {output_path}")
+    print(f"[skeletonize] Saved skeleton -> {output_path}")
     return output_path
 
 
@@ -138,7 +138,7 @@ def save_binary_mask(mask: np.ndarray, output_path: str | Path) -> Path:
     else:
         skio.imsave(str(output_path), (mask.astype(np.uint8) * 255), check_contrast=False)
 
-    print(f"[skeletonize] Saved cleaned/healed mask → {output_path}")
+    print(f"[skeletonize] Saved cleaned/healed mask -> {output_path}")
     return output_path
 
 
@@ -225,10 +225,10 @@ def main() -> None:
     cleaned_mask: np.ndarray | None = None
 
     if args.demo or args.mask is None:
-        print("[skeletonize] Generating demo skeleton …")
+        print("[skeletonize] Generating demo skeleton ...")
         skeleton = generate_demo_skeleton()
     else:
-        print(f"[skeletonize] Loading mask from {args.mask} …")
+        print(f"[skeletonize] Loading mask from {args.mask} ...")
         cleaned_mask, skeleton = load_clean_and_skeletonize(args.mask)
 
     num_pixels = int(skeleton.sum())

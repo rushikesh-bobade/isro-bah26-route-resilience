@@ -1,5 +1,5 @@
 """
-Route Resilience — Road Label / Mask Generator
+Route Resilience - Road Label / Mask Generator
 
 Downloads OpenStreetMap road networks for the Bengaluru AOI via OSMnx,
 rasterizes them into binary masks, and provides utilities for DeepGlobe
@@ -53,7 +53,7 @@ def download_osm_roads(output_dir: Path | None = None):
     output_dir.mkdir(parents=True, exist_ok=True)
 
     logger.info(
-        "Downloading OSM roads for %s (%.4f, %.4f) → (%.4f, %.4f)",
+        "Downloading OSM roads for %s (%.4f, %.4f) -> (%.4f, %.4f)",
         config.AOI["name"],
         config.AOI["south"],
         config.AOI["west"],
@@ -249,7 +249,7 @@ def prepare_deepglobe(deepglobe_dir: str | Path, output_dir: Path | None = None)
         mask_path = sat_path.parent / f"{stem}_mask.png"
 
         if not mask_path.exists():
-            logger.debug("No mask for %s — skipping.", sat_path.name)
+            logger.debug("No mask for %s - skipping.", sat_path.name)
             counts["skipped"] += 1
             continue
 

@@ -1,5 +1,5 @@
 """
-stress_test/simulate_failure.py — Network Failure Simulation
+stress_test/simulate_failure.py - Network Failure Simulation
 
 Simulates the removal of nodes and/or edges from the road graph and
 measures the impact on connectivity, path lengths, and reachability

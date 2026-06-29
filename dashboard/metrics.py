@@ -1,5 +1,5 @@
 """
-Route Resilience — Evaluation Metrics (Module 6a)
+Route Resilience - Evaluation Metrics (Module 6a)
 ==================================================
 All five confirmed evaluation metrics as standalone, reusable functions:
   1. IoU  (Intersection over Union)
@@ -47,7 +47,7 @@ def compute_iou(pred_mask: np.ndarray, gt_mask: np.ndarray) -> float:
     intersection = np.logical_and(pred, gt).sum()
     union = np.logical_or(pred, gt).sum()
     if union == 0:
-        return 1.0  # both empty → perfect agreement
+        return 1.0  # both empty -> perfect agreement
     return float(intersection / union)
 
 
@@ -313,7 +313,7 @@ def format_metrics_report(metrics: Dict[str, object]) -> str:
         Markdown string.
     """
     lines = [
-        "## 📊 Route Resilience — Evaluation Report",
+        "## 📊 Route Resilience - Evaluation Report",
         "",
         "| Metric | Value |",
         "|--------|------:|",
@@ -365,7 +365,7 @@ def torch_iou(pred: "torch.Tensor", target: "torch.Tensor", threshold: float = 0
     torch.Tensor
         Scalar IoU averaged over the batch.
     """
-    import torch  # local import — avoids hard dependency for non-training code
+    import torch  # local import - avoids hard dependency for non-training code
 
     pred_bin = (pred > threshold).float()
     intersection = (pred_bin * target).sum(dim=(2, 3))
@@ -436,4 +436,4 @@ if __name__ == "__main__":
     all_m = compute_all_metrics(a, b, G, G)
     print("\n" + format_metrics_report(all_m))
 
-    print("\n✅ All self-tests passed.")
+    print("\nOK All self-tests passed.")

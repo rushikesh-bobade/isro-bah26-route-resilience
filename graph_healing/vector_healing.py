@@ -1,5 +1,5 @@
 """
-graph_healing/vector_healing.py — Dot-Product Gap Healing
+graph_healing/vector_healing.py - Dot-Product Gap Healing
 
 Reconnects broken road segments by analysing the *direction vectors* at
 dangling endpoints.  Two endpoints are healed (connected) when:
@@ -48,7 +48,7 @@ def compute_direction_vector(
     graph : nx.Graph
         Road graph with edge attribute ``pts`` (ndarray of (y, x)).
     node : int
-        Node ID — must be degree-1.
+        Node ID - must be degree-1.
     n_pixels : int
         Number of terminal pixels to consider for the direction.
 
@@ -83,7 +83,7 @@ def compute_direction_vector(
     dist_end = np.linalg.norm(pts[-1] - node_pos)
 
     if dist_start <= dist_end:
-        # node is at the beginning of the path — reverse so node end is last
+        # node is at the beginning of the path - reverse so node end is last
         pts = pts[::-1]
 
     # Take the last n_pixels points
@@ -120,7 +120,7 @@ def heal_graph(
     Parameters
     ----------
     graph : nx.Graph
-        Input road graph (not modified in-place — a copy is returned).
+        Input road graph (not modified in-place - a copy is returned).
     distance_threshold : float, optional
         Max pixel distance between endpoint pair.
         Default ``config.HEAL_DISTANCE_THRESHOLD``.
@@ -170,7 +170,7 @@ def heal_graph(
         dot = float(np.dot(dir_a, dir_b))
 
         if dot < dot_product_threshold:
-            # Anti-parallel — heal the gap
+            # Anti-parallel - heal the gap
             pts = np.array([pos_a, pos_b])
             healed.add_edge(a, b, pts=pts, weight=dist, healed=True)
             report.append({
@@ -255,7 +255,7 @@ def visualize_healing(
     fig.tight_layout()
     fig.savefig(str(output_path), dpi=150, bbox_inches="tight")
     plt.close(fig)
-    print(f"[vector_healing] Saved visualization → {output_path}")
+    print(f"[vector_healing] Saved visualization -> {output_path}")
     return output_path
 
 
@@ -324,7 +324,7 @@ def main() -> None:
     if report:
         print("\n[vector_healing] Healing report:")
         for entry in report:
-            print(f"  {entry['source']} → {entry['target']}  "
+            print(f"  {entry['source']} -> {entry['target']}  "
                   f"dist={entry['distance']}  dot={entry['dot_product']}")
     else:
         print("[vector_healing] No gaps were healed.")

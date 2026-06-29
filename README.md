@@ -79,6 +79,8 @@ streamlit run dashboard/app.py
 ```
 *(Includes a Demo Mode that synthesizes data if no models/predictions are present)*
 
+For dashboard usage details, real-data artifact requirements, and stress-test examples, see [`docs/DASHBOARD_GUIDE.md`](docs/DASHBOARD_GUIDE.md).
+
 ### Quick Real-Mode Prep (One Command)
 To generate dashboard-ready real-data artifacts (`pred_mask` + `healed_mask`) in one run:
 ```bash
@@ -87,6 +89,27 @@ python -m segmentation.prepare_dashboard_data --model_path data/models/unet_best
 Then launch dashboard and turn off Demo Mode:
 ```bash
 python -m streamlit run dashboard/app.py --server.address 127.0.0.1 --server.port 8501
+```
+
+Expected real-mode files are written under `data/predictions/`:
+- `pred_mask.npy` and a viewable image such as `pred_mask.png` or `pred_mask.tif`
+- `healed_mask.npy` and a viewable image such as `healed_mask.png`
+- Optional: `eval_metrics.npy` for the dashboard metrics tab
+
+### Stress-Test CLI Examples
+Run a synthetic node-failure demo:
+```bash
+python -m stress_test.simulate_failure --demo
+```
+
+Run a named disaster scenario on a demo graph:
+```bash
+python -m stress_test.scenario_presets --demo --scenario "KR Puram"
+```
+
+Run all preset scenarios on a generated or saved graph:
+```bash
+python -m stress_test.scenario_presets --graph data/graphs/healed_graph.graphml
 ```
 
 ## Databricks Training

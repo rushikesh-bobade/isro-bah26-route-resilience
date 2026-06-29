@@ -1,5 +1,5 @@
 """
-stress_test/scenario_presets.py — Disaster Scenario Presets
+stress_test/scenario_presets.py - Disaster Scenario Presets
 
 Defines three realistic disaster scenarios for Bengaluru:
   1. Flood at ORR–Sarjapur Junction
@@ -195,7 +195,7 @@ def run_preset_scenario(
         return {"scenario": scenario, "error": "no matching node"}
 
     print(f"[scenario] Running: {scenario['name']}")
-    print(f"[scenario] Target landmark: {target_info['name']} → node {target_node}")
+    print(f"[scenario] Target landmark: {target_info['name']} -> node {target_node}")
 
     if scenario["type"] == "node_removal":
         result = simulate_node_failure(graph, target_node, reference_hub)
