@@ -21,6 +21,7 @@ import folium
 import branca.colormap as cm
 import pandas as pd
 import matplotlib.pyplot as plt
+from PIL import Image
 from streamlit_folium import st_folium
 
 # ---------------------------------------------------------------------------
@@ -176,6 +177,31 @@ def _get_default_scenario_presets() -> dict:
             "landmark": config.LANDMARKS.get("outer_ring_road_junction", {}),
         },
     }
+
+
+def _first_existing_path(paths: list[Path]) -> Path | None:
+    """Return first existing path from a preference-ordered list."""
+    for p in paths:
+        if p.exists():
+            return p
+    return None
+
+
+def _load_binary_mask(mask_path: Path) -> np.ndarray:
+    """Load a road mask from .npy or image formats and return binary uint8 array."""
+    suffix = mask_path.suffix.lower()
+
+    if suffix == ".npy":
+        arr = np.load(str(mask_path))
+    elif suffix in {".png", ".jpg", ".jpeg", ".tif", ".tiff"}:
+        arr = np.array(Image.open(mask_path).convert("L"))
+    else:
+        raise ValueError(f"Unsupported mask format: {suffix}")
+
+    if arr.ndim == 3:
+        arr = arr[..., 0]
+
+    return (arr > 0).astype(np.uint8)
 
 
 # ╔══════════════════════════════════════════════════════════════╗
@@ -459,19 +485,37 @@ with tab1:
 
     else:
         # Try to load real data
-        pred_mask_path = config.PREDICTIONS_DIR / "pred_mask.npy"
-        healed_mask_path = config.PREDICTIONS_DIR / "healed_mask.npy"
+        pred_candidates = [
+            config.PREDICTIONS_DIR / "pred_mask.npy",
+            config.PREDICTIONS_DIR / "pred_mask.tif",
+            config.PREDICTIONS_DIR / "pred_mask.tiff",
+            config.PREDICTIONS_DIR / "pred_mask.png",
+        ]
+        healed_candidates = [
+            config.PREDICTIONS_DIR / "healed_mask.npy",
+            config.PREDICTIONS_DIR / "healed_mask.tif",
+            config.PREDICTIONS_DIR / "healed_mask.tiff",
+            config.PREDICTIONS_DIR / "healed_mask.png",
+        ]
 
-        if pred_mask_path.exists() and healed_mask_path.exists():
+        pred_mask_path = _first_existing_path(pred_candidates)
+        healed_mask_path = _first_existing_path(healed_candidates)
+
+        if pred_mask_path is not None and healed_mask_path is not None:
             st.info("Loading real prediction data...")
-            raw_mask = np.load(str(pred_mask_path))
-            healed_mask = np.load(str(healed_mask_path))
-            st.success("Data loaded successfully!")
+            try:
+                raw_mask = _load_binary_mask(pred_mask_path)
+                healed_mask = _load_binary_mask(healed_mask_path)
+                st.success(
+                    f"Data loaded successfully from {pred_mask_path.name} and {healed_mask_path.name}."
+                )
+            except Exception as exc:
+                st.error(f"Failed loading real data: {exc}")
         else:
             st.warning(
-                f"Real data not found at `{pred_mask_path}`.  "
-                "Enable **Demo Mode** in the sidebar to see synthetic data, "
-                "or run the segmentation pipeline first."
+                "Real data not found in data/predictions. Expected one of: "
+                "pred_mask.(npy|tif|tiff|png) and healed_mask.(npy|tif|tiff|png). "
+                "Enable Demo Mode in the sidebar to see synthetic data, or run segmentation + healing first."
             )
 
 

@@ -12,6 +12,13 @@ from segmentation.transformer_seg import get_model as get_segformer
 from data_pipeline.augmentation import get_val_transform
 from config import TILE_SIZE, TILE_OVERLAP, PRED_THRESHOLD
 
+
+def _save_dashboard_ready_mask(binary_mask: np.ndarray, output_path: Path) -> None:
+    """Save a 0/1 NumPy mask alongside output for dashboard real-data mode."""
+    npy_path = output_path.with_suffix('.npy')
+    np.save(str(npy_path), binary_mask.astype(np.uint8))
+    print(f"Saved dashboard mask to {npy_path}")
+
 def infer_and_stitch(args):
     device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
     print(f"Using device: {device}")
@@ -87,6 +94,8 @@ def infer_and_stitch(args):
             # Average predictions in overlapping areas
             pred_final = pred_accum / count_accum
             binary_mask = (pred_final > PRED_THRESHOLD).astype(np.uint8)
+
+            _save_dashboard_ready_mask(binary_mask, output_path)
             
             # Save GeoTIFF
             meta.update({
@@ -143,9 +152,11 @@ def infer_and_stitch(args):
         pbar.close()
         
         pred_final = pred_accum / count_accum
-        binary_mask = (pred_final > PRED_THRESHOLD).astype(np.uint8) * 255
+        binary_mask = (pred_final > PRED_THRESHOLD).astype(np.uint8)
+        _save_dashboard_ready_mask(binary_mask, output_path)
+        binary_mask_png = binary_mask * 255
         
-        cv2.imwrite(str(output_path), binary_mask)
+        cv2.imwrite(str(output_path), binary_mask_png)
         print(f"Saved prediction to {output_path}")
 
 if __name__ == "__main__":

@@ -79,6 +79,16 @@ streamlit run dashboard/app.py
 ```
 *(Includes a Demo Mode that synthesizes data if no models/predictions are present)*
 
+### Quick Real-Mode Prep (One Command)
+To generate dashboard-ready real-data artifacts (`pred_mask` + `healed_mask`) in one run:
+```bash
+python -m segmentation.prepare_dashboard_data --model_path data/models/unet_best.pth --input_image data/raw/bengaluru.tif --model_type unet
+```
+Then launch dashboard and turn off Demo Mode:
+```bash
+python -m streamlit run dashboard/app.py --server.address 127.0.0.1 --server.port 8501
+```
+
 ## Databricks Training
 A standalone notebook script is provided at `notebooks/train_on_databricks.py` for cloud execution.
 

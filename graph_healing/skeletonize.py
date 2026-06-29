@@ -62,6 +62,14 @@ def skeletonize_mask(binary_mask: np.ndarray) -> np.ndarray:
     return skeleton
 
 
+def clean_mask(binary_mask: np.ndarray) -> np.ndarray:
+    """Apply the same cleanup used before skeletonization and return a binary mask."""
+    mask = binary_mask.astype(bool)
+    mask = remove_small_objects(mask, min_size=config.MIN_OBJECT_SIZE)
+    mask = remove_small_holes(mask, area_threshold=config.HOLE_AREA_THRESHOLD)
+    return mask.astype(np.uint8)
+
+
 def load_and_skeletonize(mask_path: str | Path) -> np.ndarray:
     """Load a mask image from disk and return its skeleton.
 
@@ -84,6 +92,19 @@ def load_and_skeletonize(mask_path: str | Path) -> np.ndarray:
     return skeletonize_mask(binary)
 
 
+def load_clean_and_skeletonize(mask_path: str | Path) -> tuple[np.ndarray, np.ndarray]:
+    """Load mask image and return (cleaned_mask_uint8, skeleton_bool)."""
+    mask_path = Path(mask_path)
+    if not mask_path.exists():
+        raise FileNotFoundError(f"Mask file not found: {mask_path}")
+
+    raw = skio.imread(str(mask_path), as_gray=True)
+    binary = raw > 0.5
+    cleaned = clean_mask(binary)
+    skeleton = skeletonize(cleaned.astype(bool))
+    return cleaned, skeleton
+
+
 def save_skeleton(skeleton: np.ndarray, output_path: str | Path) -> Path:
     """Save a skeleton array as an 8-bit PNG for visualization.
 
@@ -104,6 +125,20 @@ def save_skeleton(skeleton: np.ndarray, output_path: str | Path) -> Path:
     img = (skeleton.astype(np.uint8)) * 255
     skio.imsave(str(output_path), img, check_contrast=False)
     print(f"[skeletonize] Saved skeleton → {output_path}")
+    return output_path
+
+
+def save_binary_mask(mask: np.ndarray, output_path: str | Path) -> Path:
+    """Save a binary mask as image (PNG/TIFF) or .npy."""
+    output_path = Path(output_path)
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+
+    if output_path.suffix.lower() == ".npy":
+        np.save(str(output_path), mask.astype(np.uint8))
+    else:
+        skio.imsave(str(output_path), (mask.astype(np.uint8) * 255), check_contrast=False)
+
+    print(f"[skeletonize] Saved cleaned/healed mask → {output_path}")
     return output_path
 
 
@@ -176,6 +211,10 @@ def main() -> None:
         help="Output PNG path. Default: <config.GRAPHS_DIR>/skeleton.png",
     )
     parser.add_argument(
+        "--output-healed-mask", type=str, default=None,
+        help="Optional cleaned mask output path. Default: <config.PREDICTIONS_DIR>/healed_mask.png",
+    )
+    parser.add_argument(
         "--demo", action="store_true",
         help="Generate a synthetic demo skeleton instead of loading a mask.",
     )
@@ -183,16 +222,24 @@ def main() -> None:
 
     output_path = Path(args.output) if args.output else config.GRAPHS_DIR / "skeleton.png"
 
+    cleaned_mask: np.ndarray | None = None
+
     if args.demo or args.mask is None:
         print("[skeletonize] Generating demo skeleton …")
         skeleton = generate_demo_skeleton()
     else:
         print(f"[skeletonize] Loading mask from {args.mask} …")
-        skeleton = load_and_skeletonize(args.mask)
+        cleaned_mask, skeleton = load_clean_and_skeletonize(args.mask)
 
     num_pixels = int(skeleton.sum())
     print(f"[skeletonize] Skeleton pixels: {num_pixels:,}")
     save_skeleton(skeleton, output_path)
+
+    if cleaned_mask is not None:
+        healed_mask_out = Path(args.output_healed_mask) if args.output_healed_mask else config.PREDICTIONS_DIR / "healed_mask.png"
+        save_binary_mask(cleaned_mask, healed_mask_out)
+        # Also write .npy for dashboard real-mode compatibility.
+        save_binary_mask(cleaned_mask, healed_mask_out.with_suffix('.npy'))
 
 
 if __name__ == "__main__":
